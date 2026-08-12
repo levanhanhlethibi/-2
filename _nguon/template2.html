@@ -1,0 +1,508 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>読解・聴解の練習② — AMS</title>
+<style>
+:root{
+  --bg:#f6f7f9; --card:#fff; --ink:#14181f; --muted:#5b6472; --line:#e3e6ec;
+  --accent:#1f4fd8; --accent-soft:#eaf0ff; --ok:#0f7b4f; --ok-soft:#e6f6ee;
+  --bad:#c0342b; --bad-soft:#fdecea; --warn-soft:#fff5e0;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);
+  font-family:"Hiragino Kaku Gothic ProN","Yu Gothic","Noto Sans JP","Segoe UI",Roboto,system-ui,sans-serif;
+  font-size:16px;line-height:1.75}
+.wrap{max-width:1000px;margin:0 auto;padding:0 16px 90px}
+header{background:#fff;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:50}
+.hd{max-width:1000px;margin:0 auto;padding:10px 16px;display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.hd h1{font-size:18px;margin:0;font-weight:700}
+.hd .sub{font-size:12px;color:var(--muted)}
+.spacer{flex:1}
+.pill{font-variant-numeric:tabular-nums;background:var(--accent-soft);color:var(--accent);
+  border-radius:999px;padding:4px 12px;font-size:14px;font-weight:700}
+input[type=text]{font:inherit;font-size:14px;padding:6px 10px;border:1px solid var(--line);border-radius:8px}
+button{font:inherit;cursor:pointer;border-radius:8px;border:1px solid var(--line);background:#fff;padding:7px 14px}
+button:hover{background:#f0f2f6}
+button.primary{background:var(--accent);color:#fff;border-color:var(--accent);font-weight:700}
+button.primary:hover{filter:brightness(1.08)}
+button:disabled{opacity:.45;cursor:not-allowed}
+nav.tabs{display:flex;gap:6px;overflow-x:auto;padding:8px 0 0;max-width:1000px;margin:0 auto}
+nav.tabs button{white-space:nowrap;border-bottom-left-radius:0;border-bottom-right-radius:0;
+  border-bottom:2px solid transparent;font-size:14px}
+nav.tabs button.on{background:var(--accent-soft);color:var(--accent);border-color:#c9d8ff;
+  border-bottom:2px solid var(--accent);font-weight:700}
+section.tabpane{display:none}
+section.tabpane.on{display:block}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px 20px;margin:16px 0;
+  box-shadow:0 1px 2px rgba(20,24,31,.04)}
+.card h2{font-size:17px;margin:0 0 2px}
+.card h3{font-size:14px;margin:22px 0 8px;color:var(--muted);font-weight:700;
+  text-transform:uppercase;letter-spacing:.06em}
+.instr{background:var(--warn-soft);border:1px solid #f0dfb6;color:#5c4300;border-radius:10px;
+  padding:10px 14px;font-size:14px;margin:0 0 14px}
+.passage{background:#fbfcfe;border:1px solid var(--line);border-left:3px solid var(--accent);
+  border-radius:10px;padding:14px 18px;margin:10px 0 4px}
+.passage p{margin:0 0 12px;text-align:justify}
+.passage p:last-child{margin-bottom:0}
+.ptitle{text-align:center;font-weight:700;font-size:17px;margin:0 0 12px}
+.note{font-size:13px;color:var(--muted);margin:6px 0 0}
+.jp{font-size:16.5px;line-height:1.95}
+
+/* MCQ */
+.q{border-bottom:1px solid var(--line);padding:12px 0}
+.q:last-child{border-bottom:none}
+.qh{display:flex;gap:10px;align-items:flex-start}
+.qn{background:var(--accent-soft);color:var(--accent);font-weight:800;border-radius:6px;
+  min-width:30px;text-align:center;font-size:14px;padding:2px 0}
+.opts{list-style:none;padding:0;margin:8px 0 0 40px}
+.opts li{margin-bottom:5px}
+.opts label{display:flex;gap:9px;align-items:flex-start;border:1px solid var(--line);border-radius:8px;
+  padding:6px 11px;cursor:pointer;background:#fff}
+.opts label:hover{background:#f5f7fb}
+.opts label.sel{background:var(--accent);color:#fff;border-color:var(--accent)}
+.opts label.right{background:var(--ok-soft);border-color:var(--ok);color:var(--ok);font-weight:700}
+.opts label.wrong{background:var(--bad-soft);border-color:var(--bad);color:var(--bad)}
+.opts input{display:none}
+.opts .k{font-weight:800;min-width:14px}
+.mark{font-size:13px;font-weight:700;margin:6px 0 0 40px}
+.mark.ok,.mark .ok{color:var(--ok)} .mark.no,.mark .no{color:var(--bad)}
+
+/* ○/× */
+.tf{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.tf label{padding:4px 16px;cursor:pointer;font-weight:800;color:var(--muted);background:#fff;font-size:16px}
+.tf label+label{border-left:1px solid var(--line)}
+.tf label.sel{background:var(--accent);color:#fff}
+.tf label.right{background:var(--ok-soft);color:var(--ok)}
+.tf label.wrong{background:var(--bad-soft);color:var(--bad)}
+
+/* answers hidden until submit */
+.exp{display:none;font-size:13.5px;color:#222;background:#fbfcfe;border:1px dashed var(--line);
+  border-radius:8px;padding:9px 13px;margin:8px 0 0 40px}
+.exp b{color:var(--accent)}
+.exp.wide{margin-left:0}
+body.graded .exp{display:block}
+
+/* write-in */
+textarea{font:inherit;font-size:15.5px;width:100%;min-height:76px;padding:9px 12px;border:1px solid var(--line);
+  border-radius:8px;background:#fff;resize:vertical;line-height:1.7}
+textarea:focus{outline:2px solid var(--accent-soft);border-color:var(--accent)}
+.selfmark{display:none;gap:8px;flex-wrap:wrap;align-items:center;margin-top:8px;font-size:13px}
+body.graded .selfmark{display:flex}
+.selfmark span.lbl{color:var(--muted)}
+.selfmark label{border:1px solid var(--line);border-radius:999px;padding:4px 13px;cursor:pointer;background:#fff;font-weight:600}
+.selfmark input{display:none}
+.selfmark label.sel{background:var(--accent);color:#fff;border-color:var(--accent)}
+
+/* audio */
+.player{display:flex;gap:12px;align-items:center;flex-wrap:wrap;background:var(--accent-soft);
+  border:1px solid #cfdcff;border-radius:10px;padding:12px 14px;margin:10px 0}
+.player .left{font-size:13px;color:var(--accent);font-weight:700}
+.bar{flex:1;min-width:110px;height:6px;background:#cfdcff;border-radius:99px;overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:var(--accent)}
+.replay{display:none;margin:10px 0 0}
+body.graded .replay{display:block}
+.replay audio{width:100%;margin-top:4px}
+.script{background:#fff;border:1px solid var(--line);border-radius:8px;padding:10px 14px;margin-top:8px}
+.script p{margin:0 0 8px;text-align:justify}
+.script p:last-child{margin:0}
+.hl{background:#fff3b0;border-radius:3px;padding:0 3px;font-weight:700}
+.tag{display:inline-block;font-size:11px;font-weight:800;letter-spacing:.05em;border-radius:5px;
+  padding:2px 7px;margin-right:6px;background:var(--accent-soft);color:var(--accent)}
+.tag.ok{background:var(--ok-soft);color:var(--ok)}
+.tag.no{background:var(--bad-soft);color:var(--bad)}
+
+.scorebox{display:none;margin:16px 0}
+.scorebox.on{display:block}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px;margin:12px 0}
+.kpi{background:#fbfcfe;border:1px solid var(--line);border-radius:10px;padding:12px}
+.kpi .v{font-size:23px;font-weight:800;font-variant-numeric:tabular-nums}
+.kpi .l{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.05em}
+.big{font-size:32px;font-weight:800;color:var(--accent)}
+.foot{font-size:12px;color:var(--muted);text-align:center;margin-top:24px}
+.actionbar{position:sticky;bottom:0;background:rgba(255,255,255,.96);border-top:1px solid var(--line);
+  padding:10px 16px;display:flex;gap:10px;align-items:center;flex-wrap:wrap;z-index:40;backdrop-filter:blur(6px)}
+.actionbar .info{font-size:13px;color:var(--muted)}
+.toast{position:fixed;left:50%;bottom:26px;transform:translateX(-50%);background:#14181f;color:#fff;
+  padding:10px 18px;border-radius:99px;font-size:14px;opacity:0;transition:.25s;pointer-events:none;z-index:99}
+.toast.on{opacity:1}
+@media (max-width:640px){
+  .card{padding:14px;border-radius:10px}
+  .opts{margin-left:0}.exp,.mark{margin-left:0}
+  .jp{font-size:16px}
+}
+@media print{
+  header,nav.tabs,.actionbar,.replay{display:none}
+  section.tabpane{display:block!important}
+  body.graded .exp{display:block!important}
+}
+</style>
+</head>
+<body>
+<header>
+  <div class="hd">
+    <div><h1>読解・聴解の練習②</h1><div class="sub" id="subtitle"></div></div>
+    <div class="spacer"></div>
+    <input type="text" id="sname" placeholder="Họ tên học sinh" style="width:170px">
+    <span class="pill" id="clock">00:00</span>
+    <button id="btnStart">Bắt đầu</button>
+  </div>
+  <nav class="tabs" id="tabs"></nav>
+</header>
+
+<div class="wrap">
+  <div class="card" id="intro">
+    <h2>Hướng dẫn làm bài</h2>
+    <p style="font-size:14.5px;margin:8px 0 0">
+      Bài gồm <b>4 phần, 42 câu</b>: 第1部 問題1 (15 câu trắc nghiệm) · 第1部 問題2 (16 câu viết) ·
+      第2部 問題1 (5 câu nghe – trả lời viết) · 第2部 問題2 (6 nhận định ○/×).<br>
+      <b>Phần nghe chỉ được nghe 1 lần và không tạm dừng được.</b> Bấm nghe là chạy hết, xong thì khoá lại,
+      nên hãy chuẩn bị sẵn giấy bút trước khi bấm.<br>
+      <b>Mọi đáp án, giải thích và script bài nghe chỉ hiện ra sau khi bấm “Nộp bài”.</b>
+      Sau khi nộp, mỗi bài nghe có thêm một trình phát tự do (tua, tạm dừng được) đặt ngay cạnh script
+      để em vừa nghe vừa đối chiếu.
+    </p>
+  </div>
+
+  <section class="tabpane" data-pane="p1q1"></section>
+  <section class="tabpane" data-pane="p1q2"></section>
+  <section class="tabpane" data-pane="p2q1"></section>
+  <section class="tabpane" data-pane="p2q2"></section>
+
+  <div class="scorebox card" id="scorebox">
+    <h2>Kết quả</h2>
+    <div class="big" id="total"></div>
+    <div class="grid" id="kpis"></div>
+    <p class="note" id="selfnote"></p>
+    <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:6px">
+      <button onclick="exportTxt()">Tải bài làm + kết quả (.txt)</button>
+      <button onclick="copyResult()">Copy để gửi GV</button>
+      <button onclick="window.print()">In / Lưu PDF</button>
+      <button onclick="location.reload()">Làm lại từ đầu</button>
+    </div>
+  </div>
+
+  <div class="foot">
+    Nguồn: 読解・聴解の練習② (Ams Buổi 2) · Đáp án, giải thích &amp; script:
+    Dap_an_Giai_thich_Dich_Doc_hieu_Renshu2 và slide chữa phần nghe
+  </div>
+</div>
+
+<div class="actionbar">
+  <span class="info" id="progress"></span>
+  <div class="spacer" style="flex:1"></div>
+  <button id="btnSubmit" class="primary">Nộp bài &amp; chấm điểm</button>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+const DATA = __DATA__;
+const $  = (s,r)=> (r||document).querySelector(s);
+const $$ = (s,r)=> Array.from((r||document).querySelectorAll(s));
+const esc = s => String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+let submitted=false, timer=null, elapsed=0, t0=null;
+const KANJI=['１','２','３','４'];
+
+const TABS=[['p1q1','第1部 問題1｜trắc nghiệm'],['p1q2','第1部 問題2｜câu viết'],
+            ['p2q1','第2部 問題1｜nghe & viết'],['p2q2','第2部 問題2｜nghe ○/×']];
+TABS.forEach(([k,l])=>{const b=document.createElement('button');b.textContent=l;b.dataset.k=k;
+  b.onclick=()=>showTab(k);$('#tabs').appendChild(b)});
+function showTab(k){
+  $$('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.k===k));
+  $$('.tabpane').forEach(p=>p.classList.toggle('on',p.dataset.pane===k));
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+$('#subtitle').textContent=DATA.subtitle||'';
+const fmt=s=>String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0');
+$('#btnStart').onclick=()=>{
+  if(timer){clearInterval(timer);timer=null;$('#btnStart').textContent='Tiếp tục';return}
+  t0=Date.now()-elapsed*1000;
+  timer=setInterval(()=>{elapsed=Math.floor((Date.now()-t0)/1000);$('#clock').textContent=fmt(elapsed)},250);
+  $('#btnStart').textContent='Tạm dừng';
+};
+function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');setTimeout(()=>t.classList.remove('on'),2200)}
+
+function passageHTML(b){
+  let h='<div class="passage jp">';
+  if(b.head) h+=`<p class="ptitle">${esc(b.head)}</p>`;
+  h+=b.body.map(x=>`<p>${esc(x)}</p>`).join('')+'</div>';
+  if(b.note) h+=`<p class="note">${esc(b.note)}</p>`;
+  return h;
+}
+
+/* ---------- 第1部 問題1: trắc nghiệm ---------- */
+function buildP1Q1(){
+  const pane=$('[data-pane=p1q1]');
+  pane.innerHTML='<div class="card"><div class="instr"><b>問題１</b>：次の文を読んで、正しい答えを１つ選んでください。'
+    +'<br><span style="opacity:.8">3 bài đọc, mỗi bài 5 câu. Chọn 1 trong 4 phương án.</span></div></div>';
+  DATA.part1_q1.forEach(b=>{
+    const c=document.createElement('div');c.className='card';
+    let h=`<h2>${esc(b.label)}｜${esc(b.title)}</h2>`+passageHTML(b)+'<h3>Câu hỏi</h3>';
+    b.questions.forEach(q=>{
+      h+=`<div class="q"><div class="qh"><span class="qn">${q.n}</span>
+        <div class="jp" style="font-size:15.5px">${esc(q.q)}</div></div>
+        <ul class="opts" data-n="${q.n}">`
+        + q.options.map((o,i)=>`<li><label data-v="${i+1}"><span class="k">${KANJI[i]}</span>
+            <span class="jp" style="font-size:15px">${esc(o)}</span></label></li>`).join('')
+        + `</ul><div class="mark" id="m-${q.n}"></div>
+        <div class="exp" id="e-${q.n}"><b>正解：${KANJI[q.ans-1]}</b><br>${esc(q.exp)}</div></div>`;
+    });
+    c.innerHTML=h;pane.appendChild(c);
+  });
+  $$('.opts',pane).forEach(g=>$$('label',g).forEach(l=>l.onclick=()=>{
+    if(submitted)return;
+    $$('label',g).forEach(x=>x.classList.remove('sel'));
+    l.classList.add('sel');g.dataset.val=l.dataset.v;updateProgress();
+  }));
+}
+
+/* ---------- câu viết (dùng cho 第1部問題2 và 第2部問題1) ---------- */
+function writeBlock(q, modelLabel){
+  return `<div class="q"><div class="qh"><span class="qn">${q.n}</span>
+      <div class="jp" style="font-size:15.5px">${esc(q.q)}</div></div>
+    <div style="margin:8px 0 0 40px"><textarea data-n="${q.n}" placeholder="答え：" spellcheck="false"></textarea>
+      <div class="exp wide" style="margin-top:8px"><span class="tag">${modelLabel}</span>
+        <span class="jp" style="font-size:15px">${esc(q.model)}</span>
+        ${q.exp?`<div style="margin-top:6px;color:#333">${esc(q.exp)}</div>`:''}</div>
+      <div class="selfmark" data-n="${q.n}"><span class="lbl">Tự đối chiếu:</span>
+        <label data-v="1">Đúng</label><label data-v="0.5">Gần đúng</label><label data-v="0">Chưa đúng</label></div>
+    </div></div>`;
+}
+function bindSelf(root){
+  $$('.selfmark',root).forEach(g=>$$('label',g).forEach(l=>l.onclick=()=>{
+    $$('label',g).forEach(x=>x.classList.remove('sel'));
+    l.classList.add('sel');g.dataset.val=l.dataset.v;updateSelf();
+  }));
+}
+
+/* ---------- 第1部 問題2 ---------- */
+function buildP1Q2(){
+  const pane=$('[data-pane=p1q2]');
+  pane.innerHTML='<div class="card"><div class="instr"><b>問題２</b>：次の文章を読んで、質問の答えを書いてください。'
+    +'<br><span style="opacity:.8">Viết câu trả lời bằng tiếng Nhật. Sau khi nộp, đáp án mẫu hiện ra ngay dưới bài viết '
+    +'để em tự đối chiếu; giáo viên vẫn xem lại phần này qua file kết quả.</span></div></div>';
+  DATA.part1_q2.forEach(b=>{
+    const c=document.createElement('div');c.className='card';
+    c.innerHTML=`<h2>${esc(b.label)}｜${esc(b.title)}</h2>`+passageHTML(b)+'<h3>Câu hỏi</h3>'
+      + b.questions.map(q=>writeBlock(q,'ĐÁP ÁN MẪU')).join('');
+    pane.appendChild(c);
+  });
+  bindSelf(pane);
+  $$('textarea',pane).forEach(t=>t.oninput=updateProgress);
+}
+
+/* ---------- player: 1 lần, không dừng ---------- */
+function mkPlayer(src){
+  const w=document.createElement('div');w.className='player';
+  w.innerHTML='<button class="primary">▶ Nghe (1 lần)</button><span class="left"></span><span class="bar"><i></i></span>';
+  const au=new Audio(src);au.preload='auto';
+  const btn=$('button',w),left=$('.left',w),bar=$('.bar i',w);
+  let running=false,done=false;
+  left.textContent='Chỉ nghe 1 lần — không tạm dừng được';
+  btn.onclick=()=>{
+    if(running||done)return;
+    running=true;btn.disabled=true;btn.textContent='🔊 Đang phát…';left.textContent='Đang phát…';
+    au.currentTime=0;au.play().catch(()=>{running=false;btn.disabled=false;
+      btn.textContent='▶ Nghe (1 lần)';left.textContent='Bấm lại một lần nữa để phát'});
+  };
+  au.ontimeupdate=()=>{bar.style.width=(au.currentTime/(au.duration||1)*100)+'%'};
+  au.onended=()=>{running=false;done=true;bar.style.width='100%';
+    btn.textContent='✓ Đã nghe xong';left.textContent='Hết số lần nghe'};
+  au.onerror=()=>{left.textContent='Không tải được audio — kiểm tra thư mục audio';btn.disabled=true};
+  return w;
+}
+/* player tự do, chỉ hiện sau khi nộp */
+function mkReplay(src,label){
+  const d=document.createElement('div');d.className='replay';
+  d.innerHTML=`<div class="note" style="margin:0"><b>Nghe lại tự do</b> — ${esc(label)} (tua và tạm dừng được)</div>
+    <audio controls preload="none" src="${esc(src)}"></audio>`;
+  return d;
+}
+
+/* ---------- 第2部 問題1 ---------- */
+function buildP2Q1(){
+  const pane=$('[data-pane=p2q1]');
+  pane.innerHTML='<div class="card"><div class="instr"><b>問題１</b>：１回だけ聞きます。まず、音声を聞いてください。'
+    +'それから、質問文を聞いて、正しい答えを書いてください。<br><span style="opacity:.8">'
+    +'Trên màn hình <b>không có gì để đọc</b>: hội thoại và câu hỏi đều nằm trong file nghe. '
+    +'Mỗi câu nghe 1 lần, không tạm dừng được. Script hiện ra sau khi nộp bài.</span></div></div>';
+  DATA.part2_q1.forEach(q=>{
+    const c=document.createElement('div');c.className='card';
+    c.innerHTML=`<h2>Câu ${q.n}</h2>`;
+    c.appendChild(mkPlayer(q.audio));
+    const box=document.createElement('div');
+    box.innerHTML=`<textarea data-n="${q.n}" placeholder="答え：" spellcheck="false"></textarea>
+      <div class="exp wide"><span class="tag ok">ĐÁP ÁN</span>
+        <span class="jp" style="font-size:15.5px">${esc(q.model)}</span>
+        <div style="margin-top:8px"><span class="tag">質問</span>
+          <span class="jp">${esc(q.question)}</span></div>
+        <div class="script jp" style="font-size:15px"><p><b>${esc(q.setting)}</b></p>`
+      + q.script.map(x=>`<p>${esc(x)}</p>`).join('')
+      + `</div><div style="margin-top:8px"><b>Tín hiệu quyết định:</b> <span class="hl jp">${esc(q.sig)}</span></div>
+         <div style="margin-top:6px"><b>Bẫy cần loại:</b> ${esc(q.trap)}</div>
+         <div style="margin-top:6px;color:#333">${esc(q.exp)}</div></div>
+      <div class="selfmark" data-n="${q.n}"><span class="lbl">Tự đối chiếu:</span>
+        <label data-v="1">Đúng</label><label data-v="0.5">Gần đúng</label><label data-v="0">Chưa đúng</label></div>`;
+    c.appendChild(box);
+    c.appendChild(mkReplay(q.audio,`Câu ${q.n}`));
+    pane.appendChild(c);
+  });
+  bindSelf(pane);
+  $$('textarea',pane).forEach(t=>t.oninput=updateProgress);
+}
+
+/* ---------- 第2部 問題2 ---------- */
+function buildP2Q2(){
+  const pane=$('[data-pane=p2q2]');
+  pane.innerHTML='<div class="card"><div class="instr"><b>問題２</b>：１回だけ聞きます。まず、音声を聞いてください。'
+    +'それから、文を聞いて、内容に合っていれば○、合っていなければ×を選んでください。'
+    +'<br><span style="opacity:.8">Mỗi bài có 3 nhận định, đọc trong file nghe. Nghe 1 lần, không tạm dừng được.</span></div></div>';
+  DATA.part2_q2.forEach(b=>{
+    const c=document.createElement('div');c.className='card';
+    c.innerHTML=`<h2>${esc(b.label)}</h2>`;
+    c.appendChild(mkPlayer(b.audio));
+    const box=document.createElement('div');
+    let h='';
+    b.statements.forEach(s=>{
+      h+=`<div class="q"><div class="qh"><span class="qn">${s.n}</span>
+        <div><span class="tf" data-n="${s.n}"><label data-v="○">○</label><label data-v="×">×</label></span></div></div>
+        <div class="exp" id="e-${s.n}"><b>正解：${esc(s.ans)}</b> — <span class="jp">${esc(s.text)}</span>
+          <div style="margin-top:5px;color:#333">${esc(s.exp)}</div></div>
+        <div class="mark" id="m-${s.n}"></div></div>`;
+    });
+    h+=`<div class="exp wide"><span class="tag">SCRIPT</span><div class="script jp" style="font-size:15px">`
+      + b.script.map(x=>`<p>${esc(x)}</p>`).join('') + '</div></div>';
+    box.innerHTML=h;c.appendChild(box);
+    c.appendChild(mkReplay(b.audio,esc(b.label)));
+    pane.appendChild(c);
+  });
+  $$('.tf',pane).forEach(g=>$$('label',g).forEach(l=>l.onclick=()=>{
+    if(submitted)return;
+    $$('label',g).forEach(x=>x.classList.remove('sel'));
+    l.classList.add('sel');g.dataset.val=l.dataset.v;updateProgress();
+  }));
+}
+
+/* ---------- progress ---------- */
+function answeredCount(){
+  let a=0,t=0;
+  $$('.opts[data-n]').forEach(g=>{t++;if(g.dataset.val)a++});
+  $$('.tf[data-n]').forEach(g=>{t++;if(g.dataset.val)a++});
+  $$('textarea[data-n]').forEach(x=>{t++;if(x.value.trim())a++});
+  return [a,t];
+}
+function updateProgress(){
+  const [a,t]=answeredCount();
+  $('#progress').textContent=`Đã làm ${a}/${t} câu`;
+}
+
+/* ---------- grading ---------- */
+function grade(){
+  if(submitted)return;
+  const [a,t]=answeredCount();
+  if(a<t && !confirm(`Bạn còn ${t-a} câu chưa làm. Vẫn nộp bài?`))return;
+  submitted=true;document.body.classList.add('graded');
+  if(timer){clearInterval(timer);timer=null}
+  $('#btnStart').disabled=true;$('#btnSubmit').disabled=true;
+  $$('textarea').forEach(x=>x.readOnly=true);
+
+  const res={name:$('#sname').value.trim()||'(không tên)',time:fmt(elapsed),detail:[],writes:[]};
+  let mcq=0,mcqN=0;
+  DATA.part1_q1.forEach(b=>b.questions.forEach(q=>{
+    mcqN++;
+    const g=$(`.opts[data-n="${q.n}"]`),got=g.dataset.val||'';
+    const ok=String(q.ans)===got;if(ok)mcq++;
+    $$('label',g).forEach(l=>{
+      if(+l.dataset.v===q.ans)l.classList.add('right');
+      else if(l.dataset.v===got)l.classList.add('wrong');
+      l.classList.remove('sel');
+    });
+    $(`#m-${q.n}`).innerHTML=ok?'<span class="ok">✔ Đúng</span>'
+      :`<span class="no">✘ Em chọn ${got?KANJI[got-1]:'(trống)'}</span>`;
+    res.detail.push(['第1部問題1',q.n,got?KANJI[got-1]:'-',KANJI[q.ans-1],ok?1:0]);
+  }));
+  let tf=0,tfN=0;
+  DATA.part2_q2.forEach(b=>b.statements.forEach(s=>{
+    tfN++;
+    const g=$(`.tf[data-n="${s.n}"]`),got=g.dataset.val||'';
+    const ok=got===s.ans;if(ok)tf++;
+    $$('label',g).forEach(l=>{
+      if(l.dataset.v===s.ans)l.classList.add('right');
+      else if(l.dataset.v===got)l.classList.add('wrong');
+      l.classList.remove('sel');
+    });
+    $(`#m-${s.n}`).innerHTML=ok?'<span class="ok">✔ Đúng</span>'
+      :`<span class="no">✘ Em chọn ${got||'(trống)'}</span>`;
+    res.detail.push(['第2部問題2',s.n,got||'-',s.ans,ok?1:0]);
+  }));
+  /* thu bài viết */
+  const all=[].concat(...DATA.part1_q2.map(b=>b.questions.map(q=>['第1部問題2 '+b.label,q])),
+                      DATA.part2_q1.map(q=>['第2部問題1',q]));
+  all.forEach(([part,q])=>{
+    const v=($(`textarea[data-n="${q.n}"]`)||{}).value||'';
+    res.writes.push([part,q.n,q.q||q.question,v.trim(),q.model]);
+  });
+  window.__RES={...res,mcq:[mcq,mcqN],tf:[tf,tfN],writeN:all.length};
+  render();
+  $('#scorebox').classList.add('on');
+  if($('#scorebox').scrollIntoView)$('#scorebox').scrollIntoView({behavior:'smooth'});
+  toast('Đã chấm. Kéo lên xem đáp án, script và bấm nghe lại để đối chiếu.');
+}
+function selfScore(){
+  let s=0,done=0;
+  $$('.selfmark[data-n]').forEach(g=>{if(g.dataset.val!==undefined){s+=parseFloat(g.dataset.val);done++}});
+  return [s,done];
+}
+function updateSelf(){ if(submitted) render(); }
+function render(){
+  const r=window.__RES;if(!r)return;
+  const [ss,sdone]=selfScore();
+  const auto=r.mcq[0]+r.tf[0], autoN=r.mcq[1]+r.tf[1];
+  const tot=auto+ss, totN=autoN+r.writeN;
+  $('#total').textContent=`${tot.toFixed(1)} / ${totN} điểm — ${Math.round(tot/totN*100)}%`;
+  $('#kpis').innerHTML=
+     `<div class="kpi"><div class="v">${r.mcq[0]}/${r.mcq[1]}</div><div class="l">第1部 問題1 trắc nghiệm</div></div>`
+    +`<div class="kpi"><div class="v">${r.tf[0]}/${r.tf[1]}</div><div class="l">第2部 問題2 ○/×</div></div>`
+    +`<div class="kpi"><div class="v">${ss.toFixed(1)}/${r.writeN}</div><div class="l">Câu viết (tự đối chiếu)</div></div>`
+    +`<div class="kpi"><div class="v">${fmt(elapsed)}</div><div class="l">Thời gian làm</div></div>`;
+  $('#selfnote').textContent=`Máy chấm ${auto}/${autoN} câu khách quan. `
+    +`Phần viết: đã tự đối chiếu ${sdone}/${r.writeN} câu — mỗi câu chọn Đúng (1đ) / Gần đúng (0,5đ) / Chưa đúng (0đ). `
+    +`Bài viết của em được lưu nguyên văn trong file kết quả để giáo viên chấm lại.`;
+}
+function resultText(){
+  const r=window.__RES;if(!r)return'';
+  const [ss]=selfScore();
+  const auto=r.mcq[0]+r.tf[0],autoN=r.mcq[1]+r.tf[1];
+  let s=`読解・聴解の練習② — KẾT QUẢ\nHọc sinh: ${r.name}\nThời gian làm: ${r.time}\n`
+    +`Trắc nghiệm 第1部問題1: ${r.mcq[0]}/${r.mcq[1]}\n○/× 第2部問題2: ${r.tf[0]}/${r.tf[1]}\n`
+    +`Tổng câu khách quan: ${auto}/${autoN}\nCâu viết (HS tự đối chiếu): ${ss.toFixed(1)}/${r.writeN}\n\n`
+    +`CHI TIẾT CÂU KHÁCH QUAN (phần | câu | HS chọn | đáp án | đúng)\n`;
+  r.detail.forEach(d=>s+=d.join(' | ')+'\n');
+  s+=`\nBÀI VIẾT CỦA HỌC SINH\n`;
+  r.writes.forEach(([part,n,q,v,m])=>{
+    s+=`\n[${part} – câu ${n}] ${q}\n  HS: ${v||'(để trống)'}\n  Đáp án mẫu: ${m}\n`;
+  });
+  return s;
+}
+function exportTxt(){
+  const r=window.__RES;if(!r){toast('Hãy nộp bài trước');return}
+  const blob=new Blob([resultText()],{type:'text/plain;charset=utf-8'});
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);
+  a.download=`Renshu2_${r.name.replace(/[^\p{L}\p{N}]+/gu,'_')}.txt`;a.click();URL.revokeObjectURL(a.href);
+}
+function copyResult(){
+  const t=resultText();if(!t){toast('Hãy nộp bài trước');return}
+  navigator.clipboard.writeText(t).then(()=>toast('Đã copy. Dán vào Zalo/Messenger gửi giáo viên.'),
+    ()=>toast('Không copy được, hãy dùng nút tải .txt'));
+}
+
+buildP1Q1();buildP1Q2();buildP2Q1();buildP2Q2();
+showTab('p1q1');updateProgress();
+$('#btnSubmit').onclick=grade;
+window.addEventListener('beforeunload',e=>{const [a]=answeredCount();
+  if(a>0&&!submitted){e.preventDefault();e.returnValue=''}});
+</script>
+</body>
+</html>
